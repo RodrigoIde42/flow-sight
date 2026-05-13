@@ -18,6 +18,7 @@ const app = new Hono()
 			.select({
 				id: accounts.id,
 				name: accounts.name,
+				initialBalance: accounts.initialBalance,
 			})
 			.from(accounts)
 			.where(eq(accounts.userId, auth.userId));
@@ -46,7 +47,11 @@ const app = new Hono()
 			}
 
 			const [data] = await db
-				.select({ id: accounts.id, name: accounts.name })
+				.select({
+					id: accounts.id,
+					name: accounts.name,
+					initialBalance: accounts.initialBalance,
+				})
 				.from(accounts)
 				.where(and(eq(accounts.userId, auth.userId), eq(accounts.id, id)));
 
@@ -64,6 +69,7 @@ const app = new Hono()
 			"json",
 			insertAccountsSchema.pick({
 				name: true,
+				initialBalance: true,
 			}),
 		),
 		async (c) => {
@@ -125,6 +131,7 @@ const app = new Hono()
 			"json",
 			insertAccountsSchema.pick({
 				name: true,
+				initialBalance: true,
 			}),
 		),
 		async (c) => {

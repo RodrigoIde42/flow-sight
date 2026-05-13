@@ -63,8 +63,8 @@ const app = new Hono().get(
 			previousPeriod.expenses,
 		);
 		const remainingChange = calculatePercentChange(
-			currentPeriod.remaining,
-			previousPeriod.remaining,
+			Math.abs(currentPeriod.remaining),
+			Math.abs(previousPeriod.remaining),
 		);
 
 		const category = await db

@@ -30,6 +30,16 @@ export function calculatePercentChange(current: number, previous: number) {
 	return ((current - previous) / previous) * 100;
 }
 
+function toKey(date: Date) {
+	return (
+		date.getFullYear() +
+		"-" +
+		String(date.getMonth() + 1).padStart(2, "0") +
+		"-" +
+		String(date.getDate()).padStart(2, "0")
+	);
+}
+
 export function fillMissingDays(
 	activeDays: {
 		date: Date;
@@ -43,23 +53,20 @@ export function fillMissingDays(
 		return [];
 	}
 
+	const map = new Map(activeDays.map((d) => [toKey(d.date), d]));
+
 	const allDays = eachDayOfInterval({ start: startDate, end: endDate });
 
-	const transactionsByDay = allDays.map((day) => {
-		const found = activeDays.find((d) => isSameDay(d.date, day));
-
-		if (found) {
-			return found;
-		} else {
-			return {
+	return allDays.map((day) => {
+		const key = toKey(day);
+		return (
+			map.get(key) ?? {
 				date: day,
 				income: 0,
 				expenses: 0,
-			};
-		}
+			}
+		);
 	});
-
-	return transactionsByDay;
 }
 
 type Period = {
@@ -95,4 +102,13 @@ export function formatPercentage(
 	}
 
 	return result;
+}
+
+export function daysUntilEndOfMonth() {
+	const now = new Date();
+	const end = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+
+	const diff = end.getTime() - now.getTime();
+
+	return Math.ceil(diff / (1000 * 60 * 60 * 24));
 }
