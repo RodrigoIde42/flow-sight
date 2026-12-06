@@ -2,29 +2,49 @@ import { mean, std, sum } from "../math/stats";
 import { convertAmountFromMiliunits } from "../utils";
 import type { ForecastFeatures, Transaction } from "./types";
 
-function groupByMonth(transactions: Transaction[]) {
-	const monthly: Record<string, { income: number; expenses: number }> = {};
+type MonthlyTotals = { income: number; expenses: number };
+
+/**
+ * Buckets transactions into calendar months and returns them in
+ * chronological order (oldest first), regardless of input order.
+ * Months with no transactions between the first and last month are
+ * included as zero-filled buckets so that each array index is exactly
+ * one month apart — which the trend slope relies on.
+ */
+export function groupByMonth(transactions: Transaction[]): MonthlyTotals[] {
+	if (transactions.length === 0) return [];
+
+	const monthIndex = (date: Date) => date.getFullYear() * 12 + date.getMonth();
+	const monthly = new Map<number, MonthlyTotals>();
 
 	for (const transaction of transactions) {
-		const key = `${transaction.date.getFullYear()}-${transaction.date.getMonth()}`;
-
-		if (!monthly[key]) {
-			monthly[key] = { income: 0, expenses: 0 };
-		}
+		const key = monthIndex(transaction.date);
+		const bucket = monthly.get(key) ?? { income: 0, expenses: 0 };
 
 		if (transaction.amount >= 0) {
-			monthly[key].income += convertAmountFromMiliunits(transaction.amount);
+			bucket.income += convertAmountFromMiliunits(transaction.amount);
 		} else {
-			monthly[key].expenses += Math.abs(
+			bucket.expenses += Math.abs(
 				convertAmountFromMiliunits(transaction.amount),
 			);
 		}
+
+		monthly.set(key, bucket);
 	}
 
-	return Object.values(monthly);
+	const keys = [...monthly.keys()];
+	const first = Math.min(...keys);
+	const last = Math.max(...keys);
+
+	const result: MonthlyTotals[] = [];
+	for (let key = first; key <= last; key++) {
+		result.push(monthly.get(key) ?? { income: 0, expenses: 0 });
+	}
+	return result;
 }
 
-function calculateTrendSlope(values: number[]) {
+/** Ordinary least-squares slope of `values` against their index (0, 1, 2, …). */
+export function calculateTrendSlope(values: number[]) {
 	const n = values.length;
 	if (n < 2) return 0;
 
