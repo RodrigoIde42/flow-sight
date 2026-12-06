@@ -77,5 +77,6 @@
 	},
 	"trustedDependencies": [
 		"unrs-resolver"
-	]
+	],
+	"license": "MIT"
 }
