@@ -83,5 +83,6 @@ export function extractFeatures(
 		expenseTrendSlope: calculateTrendSlope(expenses),
 		incomeTrendSlope: calculateTrendSlope(income),
 		expenseVolatility: std(expenses),
+		incomeVolatility: std(income),
 	};
 }

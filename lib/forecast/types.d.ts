@@ -13,6 +13,7 @@ export type ForecastFeatures = {
 	expenseTrendSlope: number;
 	incomeTrendSlope: number;
 	expenseVolatility: number;
+	incomeVolatility: number;
 };
 
 export type ForecastResult = {
