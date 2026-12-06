@@ -33,7 +33,7 @@ function calculateTrendSlope(values: number[]) {
 	const yMean = mean(values, n);
 
 	const numerator = values.reduce((sum, y, i) => {
-		return sum + (x[i] + xMean) * (y - yMean);
+		return sum + (x[i] - xMean) * (y - yMean);
 	}, 0);
 
 	const denominator = x.reduce((sum, xi) => {
