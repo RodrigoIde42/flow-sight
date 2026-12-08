@@ -24,6 +24,7 @@ export default function useBulkDeleteCategories() {
 			toast.success("Categories deleted");
 			queryClient.invalidateQueries({ queryKey: ["categories"] });
 			queryClient.invalidateQueries({ queryKey: ["summary"] });
+			queryClient.invalidateQueries({ queryKey: ["overview"] });
 		},
 		onError: () => {
 			toast.error("Failed to delete categories");

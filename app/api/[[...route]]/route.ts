@@ -4,6 +4,7 @@ import accounts from "./accounts";
 import categories from "./categories";
 import forecasts from "./forecasts";
 import goals from "./goals";
+import overview from "./overview";
 import recurringTransactions from "./recurring-transactions";
 import summary from "./summary";
 import transactions from "./transactions";
@@ -17,6 +18,7 @@ const routes = app
 	.route("/transactions", transactions)
 	.route("/forecasts", forecasts)
 	.route("/goals", goals)
+	.route("/overview", overview)
 	.route("/recurring-transactions", recurringTransactions);
 
 export const GET = handle(app);

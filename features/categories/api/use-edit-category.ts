@@ -27,6 +27,7 @@ export default function useEditCategory(id?: string) {
 			queryClient.invalidateQueries({ queryKey: ["categories"] });
 			queryClient.invalidateQueries({ queryKey: ["transactions"] });
 			queryClient.invalidateQueries({ queryKey: ["summary"] });
+			queryClient.invalidateQueries({ queryKey: ["overview"] });
 		},
 		onError: () => {
 			toast.error("Failed to edit category");

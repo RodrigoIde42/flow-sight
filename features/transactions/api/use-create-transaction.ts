@@ -19,6 +19,7 @@ export default function useCreateTransaction() {
 		onSuccess: () => {
 			toast.success("Transaction created");
 			queryClient.invalidateQueries({ queryKey: ["transactions"] });
+			queryClient.invalidateQueries({ queryKey: ["overview"] });
 		},
 		onError: () => {
 			toast.error("Failed to create transaction");

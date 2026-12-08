@@ -29,6 +29,7 @@ export default function useBulkCreateTransactions() {
 			toast.success("Transactions created");
 			queryClient.invalidateQueries({ queryKey: ["transactions"] });
 			queryClient.invalidateQueries({ queryKey: ["summary"] });
+			queryClient.invalidateQueries({ queryKey: ["overview"] });
 		},
 		onError: () => {
 			toast.error("Failed to create transactions");

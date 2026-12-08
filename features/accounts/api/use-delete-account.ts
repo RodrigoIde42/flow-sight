@@ -23,6 +23,7 @@ export default function useDeleteAccount(id?: string) {
 			queryClient.invalidateQueries({ queryKey: ["accounts"] });
 			queryClient.invalidateQueries({ queryKey: ["transactions"] });
 			queryClient.invalidateQueries({ queryKey: ["summary"] });
+			queryClient.invalidateQueries({ queryKey: ["overview"] });
 		},
 		onError: () => {
 			toast.error("Failed to delete account");
