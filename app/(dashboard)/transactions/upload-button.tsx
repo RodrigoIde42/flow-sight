@@ -9,8 +9,6 @@ type Props = {
 export default function UploadButton({ onUpload }: Props) {
 	const { CSVReader } = useCSVReader();
 
-	// TODO: add a paywall
-
 	return (
 		<CSVReader onUploadAccepted={onUpload}>
 			{({ getRootProps }: any) => (
