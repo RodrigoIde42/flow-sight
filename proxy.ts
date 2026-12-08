@@ -1,10 +1,16 @@
 import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
 import { NextResponse } from "next/server";
 
-const isProtectedRoute = createRouteMatcher(["/"]);
+// Everything except the auth pages needs a signed-in user. API routes are
+// left to their own Hono middleware, which answers 401 instead of redirecting.
+const isPublicRoute = createRouteMatcher([
+	"/sign-in(.*)",
+	"/sign-up(.*)",
+	"/api(.*)",
+]);
 
 export default clerkMiddleware(async (auth, req) => {
-	if (isProtectedRoute(req)) {
+	if (!isPublicRoute(req)) {
 		await auth.protect();
 	}
 
