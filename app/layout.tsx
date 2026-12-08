@@ -27,8 +27,23 @@ export default function RootLayout({
 	children: React.ReactNode;
 }>) {
 	return (
-		<ClerkProvider afterSignOutUrl="/">
-			<html lang="en">
+		<ClerkProvider
+			afterSignOutUrl="/"
+			appearance={{
+				variables: {
+					colorBackground: "#161b26",
+					colorText: "#f1f3f7",
+					colorTextSecondary: "#9aa3b5",
+					colorPrimary: "#4ade80",
+					colorTextOnPrimaryBackground: "#052e16",
+					colorInputBackground: "#1e2431",
+					colorInputText: "#f1f3f7",
+					colorNeutral: "#ffffff",
+					borderRadius: "0.75rem",
+				},
+			}}
+		>
+			<html lang="en" className="dark">
 				<body
 					className={`${geistSans.variable} ${geistMono.variable} antialiased`}
 				>

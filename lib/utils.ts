@@ -14,12 +14,24 @@ export function convertAmountToMiliunits(amount: number) {
 	return Math.round(amount * 1000);
 }
 
+export const CURRENCY = "BRL";
+export const CURRENCY_LOCALE = "pt-BR";
+
 export function formatCurrency(value: number) {
-	return Intl.NumberFormat("en-US", {
+	return Intl.NumberFormat(CURRENCY_LOCALE, {
 		style: "currency",
-		currency: "USD",
+		currency: CURRENCY,
 		minimumFractionDigits: 2,
 	}).format(value);
+}
+
+/** Short currency label for chart axes, e.g. "R$ 5k". */
+export function formatCompactCurrency(value: number) {
+	const abs = Math.abs(value);
+	const sign = value < 0 ? "-" : "";
+	if (abs >= 1_000_000) return `${sign}R$ ${+(abs / 1_000_000).toFixed(1)}M`;
+	if (abs >= 1_000) return `${sign}R$ ${+(abs / 1_000).toFixed(1)}k`;
+	return `${sign}R$ ${Math.round(abs)}`;
 }
 
 export function calculatePercentChange(current: number, previous: number) {

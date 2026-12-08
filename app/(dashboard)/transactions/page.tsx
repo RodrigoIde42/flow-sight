@@ -78,14 +78,14 @@ export default function TransactionsPage() {
 
 	if (transactionsQuery.isLoading) {
 		return (
-			<div className="max-w-screen-2xl mx-auto w-full pb-10 -mt-24">
-				<Card className="border-none drop-shadow-sm">
+			<div className="w-full">
+				<Card className="rounded-2xl shadow-none">
 					<CardHeader>
 						<Skeleton className="h-8 w-48" />
 					</CardHeader>
 					<CardContent>
 						<div className="h-[500px] w-full flex items-center justify-center">
-							<Loader2 className="size-6 text-slate-300 animate-spin" />
+							<Loader2 className="size-6 text-muted-foreground animate-spin" />
 						</div>
 					</CardContent>
 				</Card>
@@ -107,8 +107,8 @@ export default function TransactionsPage() {
 	}
 
 	return (
-		<div className="max-w-screen-2xl mx-auto w-full pb-10 -mt-24">
-			<Card className="border-none drop-shadow-sm">
+		<div className="w-full">
+			<Card className="rounded-2xl shadow-none">
 				<CardHeader className="flex lg:grid gap-y-2 flex-col lg:flex-row">
 					<CardTitle className="text-xl line-clamp-1">
 						Transactions History
