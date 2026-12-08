@@ -5,10 +5,8 @@ export default function HeaderLogo() {
 	return (
 		<Link href="/">
 			<div className="items-center hidden lg:flex">
-				<Image src="/logo.svg" width={28} height={28} alt="Logo" />
-				<p className="font-semibold text-white text-2xl ml-2.5">
-					Personal Finance
-				</p>
+				<Image src="/logo.png" width={28} height={28} alt="FlowSight logo" />
+				<p className="font-semibold text-white text-2xl ml-2.5">FlowSight</p>
 			</div>
 		</Link>
 	);
