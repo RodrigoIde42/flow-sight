@@ -1,4 +1,4 @@
-import type { RecurringExpense } from "./recurringExpense";
+import type { RecurringExpense } from "./types";
 
 export default function upcomingExpensesTotal(
 	recurring: RecurringExpense[],
