@@ -13,14 +13,13 @@ import {
 	CardTitle,
 } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import type { transactions as transactionsSchema } from "@/db/schema";
 import useSelectAccount from "@/features/accounts/hooks/use-select-account";
 import useBulkCreateTransactions from "@/features/transactions/api/use-bulk-create-transactions";
 import useBulkDeleteTransactions from "@/features/transactions/api/use-bulk-delete-transactions";
 import useGetTransactions from "@/features/transactions/api/use-get-transactions";
 import { useNewTransaction } from "@/features/transactions/hooks/use-new-transaction";
 import { columns } from "./columns";
-import ImportCard from "./import-card";
+import ImportCard, { type ImportedTransaction } from "./import-card";
 import UploadButton from "./upload-button";
 
 enum VARIANTS {
@@ -58,9 +57,7 @@ export default function TransactionsPage() {
 	const isDisabled =
 		transactionsQuery.isLoading || deleteTransactions.isPending;
 
-	const onSubmitImport = async (
-		values: (typeof transactionsSchema.$inferInsert)[],
-	) => {
+	const onSubmitImport = async (values: ImportedTransaction[]) => {
 		const accountId = await confirm();
 
 		if (!accountId) {

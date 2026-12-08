@@ -152,14 +152,27 @@ const app = new Hono()
 				return c.json({ error: "Unauthorized" }, 401);
 			}
 
-			const data = await db
-				.insert(transactions)
-				.values(
-					values.map((value) => ({
-						...value,
-					})),
-				)
-				.returning();
+			if (values.length === 0) {
+				return c.json({ data: [] });
+			}
+
+			// Only allow inserts into accounts the signed-in user owns.
+			const accountIds = [...new Set(values.map((value) => value.accountId))];
+			const ownedAccounts = await db
+				.select({ id: accounts.id })
+				.from(accounts)
+				.where(
+					and(
+						inArray(accounts.id, accountIds),
+						eq(accounts.userId, auth.userId),
+					),
+				);
+
+			if (ownedAccounts.length !== accountIds.length) {
+				return c.json({ error: "Account not found" }, 404);
+			}
+
+			const data = await db.insert(transactions).values(values).returning();
 
 			return c.json({ data });
 		},

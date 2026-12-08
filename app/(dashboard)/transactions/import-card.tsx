@@ -1,5 +1,5 @@
-import { format, parseISO } from "date-fns";
 import { useState } from "react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
 	Card,
@@ -8,12 +8,20 @@ import {
 	CardHeader,
 	CardTitle,
 } from "@/components/ui/card";
+import {
+	parseImportAmount,
+	parseImportDate,
+} from "@/features/transactions/lib/parse-import";
 import { convertAmountToMiliunits } from "@/lib/utils";
 import ImportTable from "./import-table";
 
-const outputFormat = "yyyy-MM-dd";
-
 const requiredOptions = ["amount", "date", "payee"];
+
+export type ImportedTransaction = {
+	amount: number;
+	date: string;
+	payee: string;
+};
 
 interface SelectedColumnsState {
 	[key: string]: string | null;
@@ -22,8 +30,7 @@ interface SelectedColumnsState {
 type Props = {
 	data: string[][];
 	onCancel: () => void;
-	// biome-ignore lint/suspicious/noExplicitAny: no problem with it being any(I dont know it's typings)
-	onSubmit: (data: any) => void;
+	onSubmit: (data: ImportedTransaction[]) => void;
 };
 
 export default function ImportCard({ data, onCancel, onSubmit }: Props) {
@@ -59,46 +66,46 @@ export default function ImportCard({ data, onCancel, onSubmit }: Props) {
 	const progress = Object.values(selectedColumns).filter(Boolean).length;
 
 	const handleContinue = () => {
-		const getColumnIndex = (column: string) => column.split("_")[1];
+		// Map each selected column ("amount" | "date" | "payee") to its index.
+		const columnFor: Record<string, number> = {};
+		for (const [key, value] of Object.entries(selectedColumns)) {
+			if (value) columnFor[value] = Number(key.split("_")[1]);
+		}
 
-		const mappedData = {
-			headers: headers.map((_header, index) => {
-				const columnIndex = getColumnIndex(`column_${index}`);
-				return selectedColumns[`column_${columnIndex}`] || null;
-			}),
-			body: body
-				.map((row) => {
-					const transformedRow = row.map((cell, index) => {
-						const columnIndex = getColumnIndex(`column_${index}`);
-						return selectedColumns[`column_${columnIndex}`] ? cell : null;
-					});
+		const valid: ImportedTransaction[] = [];
+		const invalidRows: number[] = [];
 
-					return transformedRow.every((item) => item === null)
-						? []
-						: transformedRow;
-				})
-				.filter((row) => row.length > 0),
-		};
+		body.forEach((row, index) => {
+			// Papaparse yields [""] for blank lines, usually the last one.
+			if (row.every((cell) => !cell?.trim())) return;
 
-		const arrayOfData = mappedData.body.map((row) => {
-			return row.reduce((acc: any, cell, index) => {
-				const header = mappedData.headers[index];
+			const amount = parseImportAmount(row[columnFor.amount]);
+			const date = parseImportDate(row[columnFor.date]);
+			const payee = row[columnFor.payee]?.trim();
 
-				if (header !== null) {
-					acc[header] = cell;
-				}
+			if (amount === null || date === null || !payee) {
+				invalidRows.push(index + 2); // +1 for the header, +1 for 1-based
+				return;
+			}
 
-				return acc;
-			}, {});
+			valid.push({ amount: convertAmountToMiliunits(amount), date, payee });
 		});
 
-		const formattedData = arrayOfData.map((item) => ({
-			...item,
-			amount: convertAmountToMiliunits(parseFloat(item.amount)),
-			date: format(parseISO(item.date), outputFormat),
-		}));
+		if (invalidRows.length > 0) {
+			const shown = invalidRows.slice(0, 5).join(", ");
+			const more =
+				invalidRows.length > 5 ? ` and ${invalidRows.length - 5} more` : "";
+			toast.warning(
+				`Skipped ${invalidRows.length} row(s) with an unreadable amount, date or payee: line ${shown}${more}.`,
+			);
+		}
 
-		onSubmit(formattedData);
+		if (valid.length === 0) {
+			toast.error("No valid transactions found. Check the selected columns.");
+			return;
+		}
+
+		onSubmit(valid);
 	};
 
 	return (
