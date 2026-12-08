@@ -4,6 +4,7 @@ import { ChartPie } from "lucide-react";
 import { Cell, Pie, PieChart, ResponsiveContainer } from "recharts";
 import OverviewCard from "@/components/overview/overview-card";
 import type { Overview } from "@/features/overview/api/use-get-overview";
+import { wholePercentages } from "@/lib/overview/calculations";
 import { formatCurrency } from "@/lib/utils";
 
 const COLORS = [
@@ -17,6 +18,7 @@ type Props = { categories: Overview["spendingByCategory"] };
 
 export default function SpendingByCategory({ categories }: Props) {
 	const total = categories.reduce((sum, category) => sum + category.value, 0);
+	const percentages = wholePercentages(categories.map((c) => c.value));
 
 	return (
 		<OverviewCard title="Spending by Category" icon={ChartPie}>
@@ -62,7 +64,7 @@ export default function SpendingByCategory({ categories }: Props) {
 									/>
 									<span className="flex-1 truncate">{category.name}</span>
 									<span className="text-muted-foreground">
-										{Math.round((category.value / total) * 100)}%
+										{percentages[index]}%
 									</span>
 								</li>
 							))}

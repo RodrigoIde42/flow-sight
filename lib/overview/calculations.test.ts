@@ -7,6 +7,7 @@ import {
 	groupTopCategories,
 	totalsBetween,
 	trendStart,
+	wholePercentages,
 } from "./calculations";
 
 const d = (iso: string) => new Date(`${iso}T12:00:00`);
@@ -149,5 +150,19 @@ describe("groupTopCategories", () => {
 			{ name: "C", value: 3 },
 			{ name: "Others", value: 3 },
 		]);
+	});
+});
+
+describe("wholePercentages", () => {
+	it("always sums to 100", () => {
+		// Rounded one by one these give 35 + 21 + 19 + 24 = 99.
+		const result = wholePercentages([403.05, 242.4, 219.9, 270.1]);
+		expect(result).toEqual([36, 21, 19, 24]);
+		expect(result.reduce((a, b) => a + b, 0)).toBe(100);
+	});
+
+	it("handles an empty or zero total", () => {
+		expect(wholePercentages([])).toEqual([]);
+		expect(wholePercentages([0, 0])).toEqual([0, 0]);
 	});
 });

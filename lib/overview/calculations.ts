@@ -210,3 +210,27 @@ export function groupTopCategories(
 		.reduce((total, category) => total + category.value, 0);
 	return [...top, { name: "Others", value: others }];
 }
+
+/**
+ * Whole-number percentages of `values` that always add up to 100
+ * (largest-remainder rounding). Rounding each share on its own can give
+ * 99% or 101%.
+ */
+export function wholePercentages(values: number[]): number[] {
+	const total = values.reduce((sum, value) => sum + value, 0);
+	if (total <= 0) return values.map(() => 0);
+
+	const exact = values.map((value) => (value / total) * 100);
+	const result = exact.map(Math.floor);
+	let missing = 100 - result.reduce((sum, value) => sum + value, 0);
+
+	const byRemainder = exact
+		.map((value, index) => ({ index, remainder: value - Math.floor(value) }))
+		.sort((a, b) => b.remainder - a.remainder);
+	for (const { index } of byRemainder) {
+		if (missing <= 0) break;
+		result[index] += 1;
+		missing -= 1;
+	}
+	return result;
+}
