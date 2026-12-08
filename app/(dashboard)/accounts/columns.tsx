@@ -6,6 +6,7 @@ import { ArrowUpDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import type { client } from "@/lib/hono";
+import { cn, convertAmountFromMiliunits, formatCurrency } from "@/lib/utils";
 import Actions from "./actions";
 
 export type ResponseType = InferResponseType<
@@ -47,6 +48,28 @@ export const columns: ColumnDef<ResponseType>[] = [
 					Name
 					<ArrowUpDown className="ml-2 h-4 w-4" />
 				</Button>
+			);
+		},
+	},
+	{
+		accessorKey: "currentBalance",
+		header: ({ column }) => {
+			return (
+				<Button
+					variant="ghost"
+					onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
+				>
+					Balance
+					<ArrowUpDown className="ml-2 h-4 w-4" />
+				</Button>
+			);
+		},
+		cell: ({ row }) => {
+			const balance = convertAmountFromMiliunits(row.original.currentBalance);
+			return (
+				<span className={cn("font-medium", balance < 0 && "text-destructive")}>
+					{formatCurrency(balance)}
+				</span>
 			);
 		},
 	},

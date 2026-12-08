@@ -1,4 +1,3 @@
-import type { z } from "zod/v4";
 import {
 	Sheet,
 	SheetContent,
@@ -6,24 +5,30 @@ import {
 	SheetHeader,
 	SheetTitle,
 } from "@/components/ui/sheet";
-import { insertAccountsSchema } from "@/db/schema";
 import useCreateAccount from "@/features/accounts/api/use-create-account";
-import AccountForm from "@/features/accounts/components/account-form";
+import AccountForm, {
+	type AccountFormValues,
+} from "@/features/accounts/components/account-form";
 import { useNewAccount } from "@/features/accounts/hooks/use-new-account";
+import { convertAmountToMiliunits } from "@/lib/utils";
 
-const formSchema = insertAccountsSchema.pick({
-	name: true,
-});
-
-type FormValues = z.input<typeof formSchema>;
+function toRequest(values: AccountFormValues) {
+	const balance = values.currentBalance?.trim();
+	return {
+		name: values.name,
+		currentBalance: balance
+			? convertAmountToMiliunits(Number.parseFloat(balance))
+			: undefined,
+	};
+}
 
 export default function NewAccountSheet() {
 	const { isOpen, onClose } = useNewAccount();
 
 	const mutation = useCreateAccount();
 
-	const onSubmit = (values: FormValues) => {
-		mutation.mutate(values, {
+	const onSubmit = (values: AccountFormValues) => {
+		mutation.mutate(toRequest(values), {
 			onSuccess: () => {
 				onClose();
 			},
@@ -42,7 +47,7 @@ export default function NewAccountSheet() {
 				<AccountForm
 					onSubmit={onSubmit}
 					disabled={mutation.isPending}
-					defaultValues={{ name: "" }}
+					defaultValues={{ name: "", currentBalance: "" }}
 				/>
 			</SheetContent>
 		</Sheet>

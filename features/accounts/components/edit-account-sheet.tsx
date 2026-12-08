@@ -1,5 +1,4 @@
 import { Loader2 } from "lucide-react";
-import type { z } from "zod/v4";
 import {
 	Sheet,
 	SheetContent,
@@ -7,19 +6,28 @@ import {
 	SheetHeader,
 	SheetTitle,
 } from "@/components/ui/sheet";
-import { insertAccountsSchema } from "@/db/schema";
 import useEditAccount from "@/features/accounts/api/use-edit-account";
 import useGetAccount from "@/features/accounts/api/use-get-account";
-import AccountForm from "@/features/accounts/components/account-form";
+import AccountForm, {
+	type AccountFormValues,
+} from "@/features/accounts/components/account-form";
 import { useOpenAccount } from "@/features/accounts/hooks/use-open-accounts";
 import useConfirm from "@/hooks/use-confirm";
+import {
+	convertAmountFromMiliunits,
+	convertAmountToMiliunits,
+} from "@/lib/utils";
 import useDeleteAccount from "../api/use-delete-account";
 
-const formSchema = insertAccountsSchema.pick({
-	name: true,
-});
-
-type FormValues = z.input<typeof formSchema>;
+function toRequest(values: AccountFormValues) {
+	const balance = values.currentBalance?.trim();
+	return {
+		name: values.name,
+		currentBalance: balance
+			? convertAmountToMiliunits(Number.parseFloat(balance))
+			: undefined,
+	};
+}
 
 export default function EditAccountSheet() {
 	const { isOpen, onClose, id } = useOpenAccount();
@@ -37,8 +45,8 @@ export default function EditAccountSheet() {
 
 	const isLoading = accountQuery.isLoading;
 
-	const onSubmit = (values: FormValues) => {
-		editMutation.mutate(values, {
+	const onSubmit = (values: AccountFormValues) => {
+		editMutation.mutate(toRequest(values), {
 			onSuccess: () => {
 				onClose();
 			},
@@ -58,8 +66,13 @@ export default function EditAccountSheet() {
 	};
 
 	const defaultValues = accountQuery.data
-		? { name: accountQuery.data.name }
-		: { name: "" };
+		? {
+				name: accountQuery.data.name,
+				currentBalance: convertAmountFromMiliunits(
+					accountQuery.data.currentBalance,
+				).toString(),
+			}
+		: { name: "", currentBalance: "" };
 
 	return (
 		<>

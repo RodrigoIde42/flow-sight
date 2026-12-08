@@ -1,11 +1,13 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Trash } from "lucide-react";
 import { useForm } from "react-hook-form";
-import type { z } from "zod/v4";
+import { z } from "zod/v4";
+import AmountInput from "@/components/amount-input";
 import { Button } from "@/components/ui/button";
 import {
 	Form,
 	FormControl,
+	FormDescription,
 	FormField,
 	FormItem,
 	FormLabel,
@@ -13,11 +15,12 @@ import {
 import { Input } from "@/components/ui/input";
 import { insertAccountsSchema } from "@/db/schema";
 
-const formSchema = insertAccountsSchema.pick({
-	name: true,
-});
+const formSchema = insertAccountsSchema
+	.pick({ name: true })
+	.extend({ currentBalance: z.string().optional() });
 
-type FormValues = z.input<typeof formSchema>;
+export type AccountFormValues = z.input<typeof formSchema>;
+type FormValues = AccountFormValues;
 
 type Props = {
 	id?: string;
@@ -66,6 +69,28 @@ export default function AccountForm({
 									{...field}
 								/>
 							</FormControl>
+						</FormItem>
+					)}
+				/>
+				<FormField
+					name="currentBalance"
+					control={form.control}
+					render={({ field }) => (
+						<FormItem>
+							<FormLabel>Current balance</FormLabel>
+							<FormControl>
+								<AmountInput
+									{...field}
+									value={field.value ?? ""}
+									disabled={disabled}
+									placeholder="0.00"
+									showTypeHint={false}
+								/>
+							</FormControl>
+							<FormDescription>
+								What your bank shows for this account today. Your transactions
+								are counted from it.
+							</FormDescription>
 						</FormItem>
 					)}
 				/>
