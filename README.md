@@ -9,16 +9,31 @@ uses your own history to forecast where your balance is heading: a projected
 balance, how long your money lasts, how likely you are to go negative, and
 which recurring bills are coming up before the end of the month.
 
-![FlowSight dashboard](docs/screenshot.png)
+![FlowSight overview](docs/screenshot.png)
+
+<table>
+  <tr>
+    <td width="40%"><img src="docs/screenshots/transactions.png" alt="Transactions" /></td>
+    <td width="40%"><img src="docs/screenshots/accounts.png" alt="Accounts" /></td>
+    <td width="20%" rowspan="1"><img src="docs/screenshots/mobile.png" alt="Overview on mobile" /></td>
+  </tr>
+</table>
+
+<sub>Screenshots use mock data.</sub>
 
 ## Features
 
 - **Accounts, categories and transactions**: full CRUD, bulk delete, and
   sortable, filterable tables.
 - **CSV import**: upload a bank export, map its columns to fields, and
-  bulk-insert the rows.
-- **Dashboard**: income, expenses and remaining balance for any date range
-  and account, with area, bar, line, pie, radar and radial charts.
+  bulk-insert the rows. Dates and amounts in common bank formats
+  (`dd/MM/yyyy`, `R$ 1.234,56`, `(45.00)`, …) are understood.
+- **Overview dashboard** (`GET /api/overview`): current balance, a month-end
+  forecast with an on-track / at-risk status, this month's spending, a balance
+  trend with the forecast drawn to the end of the month (1M / 3M / 6M / 1Y),
+  recent transactions, spending by category and upcoming bills.
+- **Account balances**: enter what your bank shows today and the opening
+  balance is derived from your transactions.
 - **Forecasting API** (`GET /api/forecasts`):
   - **Deterministic projection**: average monthly income and expenses, each
     with a least-squares trend, projected 6 months ahead, plus runway and a
