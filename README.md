@@ -145,17 +145,31 @@ drizzle/        Generated SQL migrations
 
 ## Testing & CI
 
-The forecast math is covered by Vitest in `lib/**/*.test.ts`. The tests
-include regression tests for bugs that were found and fixed, for example a
-`reduce()` without an initial value that dropped a term from the slope
-denominator, and newest-first month ordering that flipped the sign of every
-trend. GitHub Actions runs the typecheck and the test suite on every push to
-`main` and on every pull request.
+Vitest covers the parts of the app where a wrong number is easy to miss:
+
+- **Forecast math** (`lib/forecast`, `lib/math`): feature extraction, trend
+  slopes, the deterministic projection and the Monte Carlo simulation. These
+  include regression tests for bugs that were found and fixed, for example a
+  `reduce()` without an initial value that dropped a term from the slope
+  denominator, and newest-first month ordering that flipped the sign of every
+  trend.
+- **Overview calculations** (`lib/overview`): averages over complete months
+  only, the month-end forecast, balance at a given day, the daily balance
+  trend with its forecast segment, the top-categories grouping, and category
+  percentages that always add up to 100.
+- **CSV import parsing** (`features/transactions/lib`): dates in ISO,
+  `dd/MM/yyyy`, `MM/dd/yyyy` and other bank formats, and amounts with currency
+  symbols, either thousands/decimal convention and `(45.00)` / `45.00-`
+  negatives, plus the inputs that must be rejected.
+
+GitHub Actions runs the typecheck and the test suite on every push to `main`
+and on every pull request.
 
 ## Roadmap
 
-- [ ] **Forecast UI**: chart the projected balance with the Monte Carlo
-      P10–P90 band on the dashboard (the API is already done).
+- [ ] **Forecast range**: shade the Monte Carlo P10–P90 band around the
+      balance trend's forecast line (the forecast line is built; the
+      simulation's API is already done).
 - [ ] **Goals ("Dream Achievement")**: UI on top of the existing `goals`
       table, showing time-to-completion based on projected net cash flow.
 - [ ] **Recurring transactions UI**: manage the recurring transactions the
@@ -167,8 +181,8 @@ trend. GitHub Actions runs the typecheck and the test suite on every push to
       simulation.
 - [ ] **Forecast horizon parameter**: let the user choose it, instead of the
       hard-coded 6 months.
-- [ ] **Lint clean-up**: replace the remaining `any` types in the chart and
-      import components, then add `lint` to CI.
+- [ ] **Lint clean-up**: replace the remaining `any` types in the CSV upload
+      button, then add `lint` to CI.
 - [ ] **API tests**: integration tests for the Hono routes against a Neon
       branch.
 - [ ] **Deploy**: a public demo on Vercel with seeded sample data.
