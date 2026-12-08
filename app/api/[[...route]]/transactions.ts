@@ -1,4 +1,4 @@
-import { clerkMiddleware, getAuth } from "@hono/clerk-auth";
+import { getAuth } from "@hono/clerk-auth";
 import { zValidator } from "@hono/zod-validator";
 import { parse, subDays } from "date-fns";
 import { and, desc, eq, gte, inArray, lte, sql } from "drizzle-orm";
@@ -11,6 +11,7 @@ import {
 	insertTransactionsSchema,
 	transactions,
 } from "@/db/schema";
+import { clerkMiddleware } from "@/lib/clerk-middleware";
 
 const app = new Hono()
 	.get(

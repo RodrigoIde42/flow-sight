@@ -1,4 +1,4 @@
-import { clerkMiddleware, getAuth } from "@hono/clerk-auth";
+import { getAuth } from "@hono/clerk-auth";
 import { zValidator } from "@hono/zod-validator";
 import { and, desc, eq } from "drizzle-orm";
 import { Hono } from "hono";
@@ -10,6 +10,7 @@ import {
 	recurringTransactions,
 	transactions,
 } from "@/db/schema";
+import { clerkMiddleware } from "@/lib/clerk-middleware";
 import { deterministicForecast } from "@/lib/forecast/deterministic";
 import { extractFeatures } from "@/lib/forecast/featureExtraction";
 import { monteCarloForecast } from "@/lib/forecast/monteCarlo";

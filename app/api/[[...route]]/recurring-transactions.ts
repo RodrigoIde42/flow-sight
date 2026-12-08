@@ -1,10 +1,11 @@
-import { clerkMiddleware, getAuth } from "@hono/clerk-auth";
+import { getAuth } from "@hono/clerk-auth";
 import { zValidator } from "@hono/zod-validator";
 import { and, eq } from "drizzle-orm";
 import { Hono } from "hono";
 import { z } from "zod/v4";
 import { db } from "@/db/drizzle";
 import { recurringTransactions } from "@/db/schema";
+import { clerkMiddleware } from "@/lib/clerk-middleware";
 
 const app = new Hono()
 	.get("/", clerkMiddleware(), async (c) => {
@@ -77,7 +78,12 @@ const app = new Hono()
 
 			const [data] = await db
 				.delete(recurringTransactions)
-				.where(and(eq(recurringTransactions.userId, auth.userId), eq(recurringTransactions.id, id)))
+				.where(
+					and(
+						eq(recurringTransactions.userId, auth.userId),
+						eq(recurringTransactions.id, id),
+					),
+				)
 				.returning({
 					id: recurringTransactions.id,
 				});

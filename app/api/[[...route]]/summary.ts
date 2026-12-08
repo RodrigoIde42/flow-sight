@@ -1,4 +1,4 @@
-import { clerkMiddleware, getAuth } from "@hono/clerk-auth";
+import { getAuth } from "@hono/clerk-auth";
 import { zValidator } from "@hono/zod-validator";
 import { differenceInDays, parse, subDays } from "date-fns";
 import { and, desc, eq, gte, lt, lte, sql } from "drizzle-orm";
@@ -7,6 +7,7 @@ import { z } from "zod/v4";
 import { db } from "@/db/drizzle";
 import fetchFinancialData from "@/db/queries/financialDataQuery";
 import { accounts, categories, transactions } from "@/db/schema";
+import { clerkMiddleware } from "@/lib/clerk-middleware";
 import { calculatePercentChange, fillMissingDays } from "@/lib/utils";
 
 const app = new Hono().get(

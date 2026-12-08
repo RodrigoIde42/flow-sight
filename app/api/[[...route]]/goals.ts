@@ -1,10 +1,11 @@
-import { clerkMiddleware, getAuth } from "@hono/clerk-auth";
+import { getAuth } from "@hono/clerk-auth";
 import { zValidator } from "@hono/zod-validator";
 import { and, eq } from "drizzle-orm";
 import { Hono } from "hono";
 import { z } from "zod/v4";
 import { db } from "@/db/drizzle";
 import { goals, insertGoalsSchema } from "@/db/schema";
+import { clerkMiddleware } from "@/lib/clerk-middleware";
 
 const app = new Hono()
 	.get("/", clerkMiddleware(), async (c) => {
