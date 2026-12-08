@@ -1,3 +1,4 @@
+import { parseISO } from "date-fns";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -88,7 +89,13 @@ export default function ImportCard({ data, onCancel, onSubmit }: Props) {
 				return;
 			}
 
-			valid.push({ amount: convertAmountToMiliunits(amount), date, payee });
+			valid.push({
+				amount: convertAmountToMiliunits(amount),
+				// Local midnight, like the transaction form. A bare "yyyy-MM-dd"
+				// would be read as UTC midnight: the previous day in UTC-3.
+				date: parseISO(date).toISOString(),
+				payee,
+			});
 		});
 
 		if (invalidRows.length > 0) {
